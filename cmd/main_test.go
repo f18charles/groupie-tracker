@@ -1,10 +1,18 @@
 package main
 
 import (
+	"groupie-tracker/internal/handlers"
+	"html/template"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 )
+
+func init() {
+	tmpl := template.Must(template.New("index.html").Parse(`<html>{{range .}}{{.ID}}{{end}}</html>`))
+	template.Must(tmpl.New("artist.html").Parse(`<html>{{.ID}}</html>`))
+	handlers.SetTemplateCache(tmpl)
+}
 
 func TestHomeRoute(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -19,7 +27,7 @@ func TestHomeRoute(t *testing.T) {
 }
 
 func TestArtistRouteValid(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/artist/1", nil)
+	req := httptest.NewRequest(http.MethodGet, "/artist?id=1", nil)
 	rec := httptest.NewRecorder()
 
 	handler := setupRouter()
