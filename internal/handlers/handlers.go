@@ -23,29 +23,6 @@ type Artist struct {
 	ConcertDates []string
 	Relations map[string][]string
 }
-// placeholder for the real getartists function
-func getArtists() ([]Artist, error) {
-	data := []Artist{
-		{ID: 1},
-		{ID: 2},
-		{ID: 3},
-		{ID: 4},
-	}
-	return data, nil // remove the forced error
-}
-
-// placeholder for the real FetchArtistLocations function
-func FetchArtistLocations(id int) ([]string,error) {
-	return nil,nil
-}
-// placeholder for the real FetchArtistDates function
-func FetchArtistDates(id int) ([]string,error) {
-	return nil,nil
-}
-// placeholder for the real FetchArtistRelations function
-func FetchArtistRelations(id int) (map[string][]string,error) {
-	return nil,nil
-}
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
@@ -56,7 +33,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	artists, err := getArtists()
+	artists, err := GetArtists()
 	if err != nil {
 		utils.ErrorHandler(w,r, http.StatusInternalServerError,"failed to get artists")
 		return
@@ -82,7 +59,7 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 		utils.ErrorHandler(w, r, http.StatusBadRequest, "invalid artist id")
 		return
 	}
-	artists, err := getArtists()
+	artists, err := GetArtists()
 	if err != nil {
 		utils.ErrorHandler(w,r, http.StatusInternalServerError,"failed to get artists")
 		return
