@@ -5,6 +5,8 @@ import (
 	"html/template"
 	"net/http"
 	"strconv"
+
+	"groupie-tracker/internal/models"
 )
 
 // Template cache
@@ -65,12 +67,17 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var artist Artist
+	var artist models.FullArtistData
 	found := false
 
 	for _, a := range artists {
 		if a.ID == artistID {
-			artist = a
+			artist = models.FullArtistData{
+				Artist: a,
+				Locations: a.Locations,
+				Dates: a.ConcertDates,
+				Relations: a.Relations,
+			}
 			found = true
 			break
 		}
