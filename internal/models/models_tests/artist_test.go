@@ -1,4 +1,3 @@
-// models/artist_test.go
 package models
 
 import (

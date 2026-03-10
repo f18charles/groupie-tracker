@@ -1,4 +1,3 @@
-// models/location_test.go
 package models
 
 import (
