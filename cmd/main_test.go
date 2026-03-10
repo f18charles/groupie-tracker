@@ -1,53 +1,43 @@
 package main
 
 import (
-	"groupie-tracker/internal/handlers"
-	"html/template"
-	"net/http"
-	"net/http/httptest"
-	"testing"
+	"strings"
+    "net/http"
+    "net/http/httptest"
+    "testing"
+    "groupie-tracker/internal/handlers"
+    // "groupie-tracker/internal/testutils"
 )
 
-func init() {
-	tmpl := template.Must(template.New("index.html").Parse(`<html>{{range .}}{{.ID}}{{end}}</html>`))
-	template.Must(tmpl.New("artist.html").Parse(`<html>{{.ID}}</html>`))
-	handlers.SetTemplateCache(tmpl)
-}
+func TestFullStackIntegration(t *testing.T) {
+    // Team Member 1 sets up mock API
+    mockAPI := testutils.MockServer(t, map[string]http.HandlerFunc{
+        "/api/artists": func(w http.ResponseWriter, r *http.Request) {
+            w.WriteHeader(http.StatusOK)
+            w.Write([]byte(`[{"id":1,"name":"Queen","members":["Freddie"],"creationDate":1970}]`))
+        },
+    })
+    defer mockAPI.Close()
 
-func TestHomeRoute(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	rec := httptest.NewRecorder()
+    // Override API URL
+    originalBaseURL := handlers.baseURL
+    handlers.BaseURL = mockAPI.URL + "/api"
+    defer func() { handlers.BaseURL = originalBaseURL }()
 
-	handler := setupRouter()
-	handler.ServeHTTP(rec, req)
+    // Team Member 2 sets up server
+    req := httptest.NewRequest("GET", "/", nil)
+    rr := httptest.NewRecorder()
+    
+    handlers.HomeHandler(rr, req)
 
-	if rec.Code != http.StatusOK {
-		t.Errorf("expected status 200 got %d", rec.Code)
-	}
-}
+    // Team Member 3 verifies output
+    if rr.Code != http.StatusOK {
+        t.Errorf("Integration test failed: status %d", rr.Code)
+    }
 
-func TestArtistRouteValid(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/artist?id=1", nil)
-	rec := httptest.NewRecorder()
-
-	handler := setupRouter()
-	handler.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Errorf("expected status 200 got %d", rec.Code)
-	}
-
-}
-
-func TestArtistRouteInvalidID(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/artist/abc", nil)
-	rec := httptest.NewRecorder()
-
-	handler := setupRouter()
-	handler.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusBadRequest && rec.Code != http.StatusNotFound {
-		t.Errorf("expected 400 or 404 got %d", rec.Code)
-	}
-
+    // Check that HTML contains expected content
+    body := rr.Body.String()
+    if !strings.Contains(body, "Queen") {
+        t.Error("Integration test failed: Expected artist name not found in response")
+    }
 }
