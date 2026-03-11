@@ -1,44 +1,47 @@
 package models
 
+// Artist represents the structure from the /artists endpoint
 type Artist struct {
-	ID           int      `json:"id"`
-	Name         string   `json:"name"`
-	Image        string   `json:"image"`
-	Members      []string `json:"members"`
-	CreationDate int      `json:"creationDate"`
-	FirstAlbum   string   `json:"firstAlbum"`
-	Locations    string   `json:"locations"`
-	ConcertDates string   `json:"concertDates"`
-	Relations    string   `json:"relations"`
+    ID           int      `json:"id"`
+    Image        string   `json:"image"`
+    Name         string   `json:"name"`
+    Members      []string `json:"members"`
+    CreationDate int      `json:"creationDate"`
+    FirstAlbum   string   `json:"firstAlbum"`
+    // We'll add these fields to store related data
+    Locations    []string `json:"-"`
+    ConcertDates []string `json:"-"`
+    Relations    map[string][]string `json:"-"`
 }
 
-type Artists struct {
-	Artists []Artist `json:"artists"`
+// LocationsAPI represents the response from /locations/{id}
+type LocationsAPI struct {
+    Index []struct {
+        ID        int      `json:"id"`
+        Locations []string `json:"locations"`
+    } `json:"index"`
 }
 
-type Location struct {
-	ID        int      `json:"id"`
-	Locations []string `json:"locations"`
+// DatesAPI represents the response from /dates/{id}
+type DatesAPI struct {
+    Index []struct {
+        ID    int      `json:"id"`
+        Dates []string `json:"dates"`
+    } `json:"index"`
 }
 
-type Locations struct {
-	Index []Location `json:"index"`
+// RelationAPI represents the response from /relation/{id}
+type RelationAPI struct {
+    Index []struct {
+        ID             int                 `json:"id"`
+        DatesLocations map[string][]string `json:"datesLocations"`
+    } `json:"index"`
 }
 
-type Date struct {
-	ID    int      `json:"id"`
-	Dates []string `json:"dates"`
-}
-
-type Dates struct {
-	Index []Date `json:"index"`
-}
-
-type Relation struct {
-	ID             int                 `json:"id"`
-	DatesLocations map[string][]string `json:"datesLocations"`
-}
-
-type Relations struct {
-	Index []Relation `json:"index"`
-}
+// FullArtistData combines all information for display
+type FullArtistData struct {
+    Artist
+    Locations    []string
+    Dates        []string
+    Relations    map[string][]string
+}          
