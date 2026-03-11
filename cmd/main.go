@@ -1,22 +1,47 @@
 package main
 
 import (
-	"groupie-tracker/internal/handlers"
-	"net/http"
+    "fmt"
+    "html/template"
+    "log"
+    "net/http"
+    "groupie-tracker/internal/handlers"
 )
 
-func setupRouter() http.Handler {
-	mux := http.NewServeMux()
-	//static
-	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+// TemplateCache stores parsed templates for reuse
+var TemplateCache *template.Template
 
-	// web handlers
-	mux.HandleFunc("/", handlers.HomeHandler)
-	mux.HandleFunc("/artist", handlers.ArtistHandler)
-	return mux
+func init() {
+    // Register template functions
+    funcMap := template.FuncMap{
+        "formatLocation": handlers.FormatLocation,
+        "formatDate":     handlers.FormatDate,
+    }
+
+    // Parse all templates with functions
+    TemplateCache = template.Must(template.New("").Funcs(funcMap).ParseGlob("../internal/templates/*.html"))
+    
+    // Make templates available to handlers
+    handlers.SetTemplateCache(TemplateCache)
 }
 
 func main() {
-	r := setupRouter()
-	http.ListenAndServe(":8080", r)
+    // Serve static files
+    fs := http.FileServer(http.Dir("../internal/static"))
+    http.Handle("/static/", http.StripPrefix("/static/", fs))
+
+    // Register handlers
+    http.HandleFunc("/", handlers.HomeHandler)
+    http.HandleFunc("/artist", handlers.ArtistHandler)
+
+    // Start server
+    port := ":8080"
+    fmt.Printf("🚀 Server starting on http://localhost%s\n", port)
+    fmt.Println("📦 Press Ctrl+C to stop")
+    fmt.Println("✨ New today: Artist details pages with locations and dates!")
+    
+    err := http.ListenAndServe(port, nil)
+    if err != nil {
+        log.Fatal("Server failed to start:", err)
+    }
 }
