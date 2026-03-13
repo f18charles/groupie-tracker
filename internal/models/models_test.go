@@ -5,9 +5,8 @@ import (
 	"testing"
 )
 
-// -----------------------------
 // Test Artist parsing
-// -----------------------------
+
 func TestArtistParsesFromJSON(t *testing.T) {
 	raw := `{
         "id": 1,
@@ -37,9 +36,8 @@ func TestArtistParsesFromJSON(t *testing.T) {
 	}
 }
 
-// -----------------------------
 // Test empty members
-// -----------------------------
+
 func TestArtistEmptyMembers(t *testing.T) {
 	raw := `{
         "id": 2,
@@ -60,9 +58,8 @@ func TestArtistEmptyMembers(t *testing.T) {
 	}
 }
 
-// -----------------------------
 // Test malformed JSON
-// -----------------------------
+
 func TestArtistMalformedJSON(t *testing.T) {
 	raw := `{"id": "not-a-number"}`
 	var artist Artist
@@ -71,9 +68,8 @@ func TestArtistMalformedJSON(t *testing.T) {
 	}
 }
 
-// -----------------------------
 // Test Location parsing
-// -----------------------------
+
 func TestLocationEntryParses(t *testing.T) {
 	raw := `{
         "index": [
@@ -95,9 +91,8 @@ func TestLocationEntryParses(t *testing.T) {
 	}
 }
 
-// -----------------------------
 // Test Dates parsing
-// -----------------------------
+
 func TestDateEntryParses(t *testing.T) {
 	raw := `{
         "index": [
@@ -119,9 +114,8 @@ func TestDateEntryParses(t *testing.T) {
 	}
 }
 
-// -----------------------------
 // Test Relations parsing
-// -----------------------------
+
 func TestRelationEntryParses(t *testing.T) {
 	raw := `{
         "index": [
@@ -149,9 +143,8 @@ func TestRelationEntryParses(t *testing.T) {
 	}
 }
 
-// -----------------------------
 // Test FullArtistData composition
-// -----------------------------
+
 func TestFullArtistDataComposition(t *testing.T) {
 	artist := Artist{
 		ID:           1,
