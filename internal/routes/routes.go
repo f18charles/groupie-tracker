@@ -22,8 +22,6 @@ func Routes(endPoints map[string]string) (http.Handler, []Tree) {
 		mux.HandleFunc(endpoint, handlers.HomeHandler)
 		if endpoint != "/" {
 			endpoint = endpoint + "?id={id}"
-		} else {
-			endpoint = endpoint
 		}
 		trees = append(trees, Tree{
 			Method: method,
