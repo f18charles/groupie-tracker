@@ -33,7 +33,7 @@ func TestFetchArtists(t *testing.T) {
 	_, cleanup := mockFetch(t, mockData)
 	defer cleanup()
 
-	artists, err := FetchArtists()
+	artists, err := GetArtists()
 	if err != nil {
 		t.Fatalf("FetchArtists failed: %v", err)
 	}
