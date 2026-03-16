@@ -32,19 +32,19 @@ func TestErrorHandler_NormalRender(t *testing.T) {
 
 // Missing template: simulate by providing a wrong path in a temporary handler
 func TestErrorHandler_TemplateMissing(t *testing.T) {
-    // Force a broken template
-    original := errorTemplate
-    errorTemplate = template.Must(template.New("bad").Parse("{{.NonExistent.Field}}"))
-    defer func() { errorTemplate = original }()
+	// Force a broken template
+	original := errorTemplate
+	errorTemplate = template.Must(template.New("bad").Parse("{{.NonExistent.Field}}"))
+	defer func() { errorTemplate = original }()
 
-    req := httptest.NewRequest("GET", "/", nil)
-    rr := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/", nil)
+	rr := httptest.NewRecorder()
 
-    ErrorHandler(rr, req, 500, "Internal Server Error")
+	ErrorHandler(rr, req, 500, "Internal Server Error")
 
-    if !strings.Contains(rr.Body.String(), "Internal Server Error") {
-        t.Errorf("expected fallback error message")
-    }
+	if !strings.Contains(rr.Body.String(), "Internal Server Error") {
+		t.Errorf("expected fallback error message")
+	}
 }
 
 // Empty message
