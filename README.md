@@ -1,5 +1,3 @@
-Perfect! I can see your actual project structure. Here's your simplified README with the correct `go run` command:
-
 # 🎸 Groupie Tracker
 
 A web application built with Go that displays information about bands and artists from an API.
