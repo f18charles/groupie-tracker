@@ -19,7 +19,7 @@ func SetTemplateCache(tmpl *template.Template) {
     templates = tmpl
 }
 
-const baseURL = "https://groupietrackers.herokuapp.com/api"
+// const baseURL = "https://groupietrackers.herokuapp.com/api"
 
 type Artist struct {
 	ID int
