@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"groupie-tracker/internal/handlers"
+	"groupie-tracker/internal/routes"
 	"html/template"
 	"log"
 	"net/http"
@@ -26,21 +27,18 @@ func init() {
 }
 
 func main() {
-	// Serve static files
-	fs := http.FileServer(http.Dir("../internal/static"))
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
-
-	// Register handlers
-	http.HandleFunc("/", handlers.HomeHandler)
-	http.HandleFunc("/artist", handlers.ArtistHandler)
+	r, methods := routes.Routes()
 
 	// Start server
 	port := ":8080"
 	fmt.Printf("🚀 Server starting on http://localhost%s\n", port)
 	fmt.Println("📦 Press Ctrl+C to stop")
 	fmt.Println("✨ New today: Artist details pages with locations and dates!")
+	for _, m := range methods {
+		fmt.Printf("%v	%v\n", m.Method, m.Path)
+	}
 
-	err := http.ListenAndServe(port, nil)
+	err := http.ListenAndServe(port, r)
 	if err != nil {
 		log.Fatal("Server failed to start:", err)
 	}

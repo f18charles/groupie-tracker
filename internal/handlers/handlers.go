@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"strconv"
+	"sync"
 
 	"groupie-tracker/internal/models"
 )
@@ -57,15 +58,36 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 		utils.ErrorHandler(w, r, http.StatusBadRequest, "invalid artist id")
 		return
 	}
+
 	artists, err := GetArtists()
 	if err != nil {
 		utils.ErrorHandler(w, r, http.StatusInternalServerError, "failed to get artists")
 		return
 	}
 
-	var artist models.FullArtistData
-	found := false
+	var locations, dates []string
+	var relations map[string][]string
+	var locErr, dateErr, relErr error
 
+	var wg sync.WaitGroup
+	wg.Add(3)
+	go func() {
+		defer wg.Done()
+		locations, locErr = FetchArtistLocations(artistID)
+	}()
+	go func() {
+		defer wg.Done()
+		dates, dateErr = FetchArtistDates(artistID)
+	}()
+	go func() {
+		defer wg.Done()
+		relations, relErr = FetchArtistRelations(artistID)
+	}()
+	wg.Wait()
+
+	var artist models.FullArtistData
+
+	found := false
 	for _, a := range artists {
 		if a.ID == artistID {
 			artist = models.FullArtistData{
@@ -84,23 +106,21 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Fetch additional data
-	locations, err := FetchArtistLocations(artistID)
-	if err != nil {
+
+	if locErr != nil {
 		// Log but continue with empty locations
 		artist.Locations = []string{}
 	} else {
 		artist.Locations = locations
 	}
 
-	dates, err := FetchArtistDates(artistID)
-	if err != nil {
+	if dateErr != nil {
 		artist.ConcertDates = []string{}
 	} else {
 		artist.ConcertDates = dates
 	}
 
-	relations, err := FetchArtistRelations(artistID)
-	if err != nil {
+	if relErr != nil {
 		artist.Relations = map[string][]string{}
 	} else {
 		artist.Relations = relations
