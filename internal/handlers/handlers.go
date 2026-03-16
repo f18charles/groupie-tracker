@@ -83,6 +83,7 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 		defer wg.Done()
 		relations, relErr = FetchArtistRelations(artistID)
 	}()
+	wg.Wait()
 
 	var artist models.FullArtistData
 
