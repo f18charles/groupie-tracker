@@ -1,47 +1,55 @@
 package models
 
-// Artist represents the structure from the /artists endpoint
+// we are using the json:"-" becoz those fields are fetched from separate endpoints
+// they were never part of /api/artists
 type Artist struct {
-    ID           int      `json:"id"`
-    Image        string   `json:"image"`
-    Name         string   `json:"name"`
-    Members      []string `json:"members"`
-    CreationDate int      `json:"creationDate"`
-    FirstAlbum   string   `json:"firstAlbum"`
-    // We'll add these fields to store related data
-    Locations    []string `json:"-"`
-    ConcertDates []string `json:"-"`
-    Relations    map[string][]string `json:"-"`
+	ID           int                 `json:"id"`
+	Name         string              `json:"name"`
+	Image        string              `json:"image"`
+	Members      []string            `json:"members"`
+	CreationDate int                 `json:"creationDate"`
+	FirstAlbum   string              `json:"firstAlbum"`
+	Locations    []string            `json:"-"`
+	ConcertDates []string            `json:"-"`
+	Relations    map[string][]string `json:"-"`
 }
 
-// LocationsAPI represents the response from /locations/{id}
-type LocationsAPI struct {
-    Index []struct {
-        ID        int      `json:"id"`
-        Locations []string `json:"locations"`
-    } `json:"index"`
+// Using named structs is used for better consistency across the models
+// Locations can be used elsewhere
+
+// The wrapper
+type LocationAPI struct {
+	Index []LocationEntry `json:"index"`
 }
 
-// DatesAPI represents the response from /dates/{id}
+// The individual location entry
+type LocationEntry struct {
+	ID        int      `json:"id"`
+	Locations []string `json:"locations"`
+}
+
 type DatesAPI struct {
-    Index []struct {
-        ID    int      `json:"id"`
-        Dates []string `json:"dates"`
-    } `json:"index"`
+	Index []DateEntry `json:"index"`
+}
+type DateEntry struct {
+	ID    int      `json:"id"`
+	Dates []string `json:"dates"`
 }
 
-// RelationAPI represents the response from /relation/{id}
 type RelationAPI struct {
-    Index []struct {
-        ID             int                 `json:"id"`
-        DatesLocations map[string][]string `json:"datesLocations"`
-    } `json:"index"`
+	Index []RelationEntry `json:"index"`
+}
+type RelationEntry struct {
+	ID             int                 `json:"id"`
+	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
-// FullArtistData combines all information for display
+// FullArtsisData combines all information for display
+// merge struct
+
 type FullArtistData struct {
-    Artist
-    Locations    []string
-    Dates        []string
-    Relations    map[string][]string
-}          
+	Artist
+	Locations []string
+	Dates     []string
+	Relations map[string][]string
+}
