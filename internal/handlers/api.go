@@ -64,19 +64,31 @@ func FetchArtistRelations(id int) (map[string][]string, error) {
 }
 
 // FormatLocation cleans up location strings
+// FormatLocation cleans up location strings
 func FormatLocation(location string) string {
-	// Replace underscores with spaces and format nicely
-	location = strings.ReplaceAll(location, "_", " ")
-	location = strings.ReplaceAll(location, "-", ", ")
-
-	// Capitalize first letter of each word
-	words := strings.Fields(location)
-	for i, word := range words {
-		if len(word) > 0 {
-			words[i] = strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
-		}
-	}
-	return strings.Join(words, " ")
+    if location == "" {
+        return ""
+    }
+    
+    // Replace underscores with spaces
+    location = strings.ReplaceAll(location, "_", " ")
+    
+    // Handle hyphens - replace first hyphen with ", " and rest with spaces
+    parts := strings.SplitN(location, "-", 2)
+    if len(parts) == 2 {
+        location = parts[0] + ", " + parts[1]
+        // Replace any remaining hyphens with spaces
+        location = strings.ReplaceAll(location, "-", " ")
+    }
+    
+    // Capitalize words
+    words := strings.Fields(location)
+    for i, word := range words {
+        if len(word) > 0 {
+            words[i] = strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
+        }
+    }
+    return strings.Join(words, " ")
 }
 
 // FormatDate makes dates more readable
