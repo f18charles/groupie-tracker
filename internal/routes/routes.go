@@ -10,31 +10,26 @@ type Tree struct {
 	Path   string
 }
 
-func NewTree(method, path string) *Tree {
-	return &Tree{
-		Method: method,
-		Path:   path,
-	}
-}
-
-func Routes() (http.Handler, []Tree) {
+func Routes(endPoints map[string]string) (http.Handler, []Tree) {
 	mux := http.NewServeMux()
 	var trees []Tree
 	// Serve static files
 	fs := http.FileServer(http.Dir("../internal/static"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
-
+	
 	// Register handlers
-	mux.HandleFunc("/", handlers.HomeHandler)
-	trees = append(trees, Tree{
-		Method: http.MethodGet,
-		Path:   "/",
-	})
-	mux.HandleFunc("/artist", handlers.ArtistHandler)
-	trees = append(trees, Tree{
-		Method: http.MethodGet,
-		Path:   "/artist?id={id}",
-	})
-
+	for endpoint, method  := range endPoints {
+		mux.HandleFunc(endpoint, handlers.HomeHandler)
+		if endpoint != "/" {
+			endpoint = endpoint + "?id={id}"
+		} else {
+			endpoint = endpoint
+		}
+		trees = append(trees, Tree{
+			Method: method,
+			Path:   endpoint,
+		})
+	}
+	
 	return mux, trees
 }

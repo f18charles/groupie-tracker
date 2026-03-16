@@ -27,7 +27,11 @@ func init() {
 }
 
 func main() {
-	r, methods := routes.Routes()
+	endPoints := map[string]string{}
+	endPoints["/"] = http.MethodGet
+	endPoints["/artist"]=http.MethodGet
+
+	r, methods := routes.Routes(endPoints)
 
 	// Start server
 	port := ":8080"
