@@ -18,14 +18,14 @@ func TestRoutes(t *testing.T) {
 
 	testTree = append(testTree, Tree{
 		Handler: test1,
-		Method: http.MethodGet,
-		Path: "/",
+		Method:  http.MethodGet,
+		Path:    "/",
 	},
-	Tree{
-		Handler: test2,
-		Method: http.MethodGet,
-		Path: "/source",
-	})
+		Tree{
+			Handler: test2,
+			Method:  http.MethodGet,
+			Path:    "/source",
+		})
 
 	mux, routes := Routes(testTree)
 
@@ -38,9 +38,9 @@ func TestRoutes(t *testing.T) {
 		t.Errorf("the routes arent displayed properly\n")
 	}
 
-	tests := []struct{
+	tests := []struct {
 		Path string
-	} {
+	}{
 		{"/"},
 		{"/source"},
 	}
