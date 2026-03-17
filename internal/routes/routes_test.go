@@ -2,35 +2,57 @@ package routes
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"testing"
 )
 
+func test1(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+}
+func test2(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+}
 func TestRoutes(t *testing.T) {
-	endpoints := map[string]string {
-		"/":http.MethodGet,
-		"/source":http.MethodGet,
-	}
 	var testTree []Tree
-	testMux := http.NewServeMux()
-	testMux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {})
+
 	testTree = append(testTree, Tree{
+		Handler: test1,
 		Method: http.MethodGet,
 		Path: "/",
-	})
-	testMux.HandleFunc("/source", func(w http.ResponseWriter, r *http.Request) {})
-	testTree = append(testTree, Tree{
+	},
+	Tree{
+		Handler: test2,
 		Method: http.MethodGet,
-		Path: "/source?id={id}",
+		Path: "/source",
 	})
-	test_mux := http.Handler(testMux)
 
-	mux, routes := Routes(endpoints)
+	mux, routes := Routes(testTree)
 
-	if !(reflect.DeepEqual(test_mux, mux)) {
-		t.Errorf("the routes aren't made properly\n")
+	expectedTree := []Tree{
+		{Method: http.MethodGet, Path: "/"},
+		{Method: http.MethodGet, Path: "/source?id={id}"},
 	}
-	if !reflect.DeepEqual(testTree, routes) {
+
+	if !reflect.DeepEqual(expectedTree, routes) {
 		t.Errorf("the routes arent displayed properly\n")
+	}
+
+	tests := []struct{
+		Path string
+	} {
+		{"/"},
+		{"/source"},
+	}
+
+	for _, tt := range tests {
+		req := httptest.NewRequest(http.MethodGet, tt.Path, nil)
+		rec := httptest.NewRecorder()
+
+		mux.ServeHTTP(rec, req)
+
+		if rec.Code != http.StatusOK {
+			t.Errorf("path %v failed, got %v", tt.Path, rec.Code)
+		}
 	}
 }
