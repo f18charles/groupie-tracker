@@ -4,22 +4,22 @@ import (
 	"net/http"
 )
 
-type Tree struct {
-	Handler http.HandlerFunc
+type Routes struct {
 	Method  string
 	Path    string
+	Handler http.HandlerFunc
 }
 
-func Routes(trees []Tree) (http.Handler) {
+func NewRoutes(routes []Routes) http.Handler {
 	mux := http.NewServeMux()
 	// Serve static files
 	fs := http.FileServer(http.Dir("../internal/static"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	// Register handlers
-	for _, i := range trees {
+	for _, i := range routes {
 		mux.HandleFunc(i.Path, i.Handler)
 	}
-	
+
 	return mux
 }

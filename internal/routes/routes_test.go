@@ -13,20 +13,20 @@ func test2(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 func TestRoutes(t *testing.T) {
-	var testTree []Tree
+	var testRoutes []Routes
 
-	testTree = append(testTree, Tree{
+	testRoutes = append(testRoutes, Routes{
 		Handler: test1,
 		Method:  http.MethodGet,
 		Path:    "/",
 	},
-		Tree{
+		Routes{
 			Handler: test2,
 			Method:  http.MethodGet,
 			Path:    "/source",
 		})
 
-	mux := Routes(testTree)
+	mux := NewRoutes(testRoutes)
 
 	tests := []struct {
 		Path string
