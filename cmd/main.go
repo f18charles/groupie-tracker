@@ -46,7 +46,6 @@ func main() {
 	port := ":8080"
 	fmt.Printf("🚀 Server starting on http://localhost%s\n", port)
 	fmt.Println("📦 Press Ctrl+C to stop")
-	fmt.Println("✨ New today: Artist details pages with locations and dates!")
 	for _, t := range trees {
 		fmt.Printf("%v	%v\n", t.Method, t.Path)
 	}
