@@ -1,236 +1,153 @@
 /**
- * Groupie Tracker - Main JavaScript
- * Handles formatting, animations, and interactive features
+ * Groupie Tracker - Lightweight Theme Manager
+ * Optimized for performance - no blocking operations
  */
 
-// Wait for DOM to load
-document.addEventListener('DOMContentLoaded', function() {
-    initializeApp();
-});
+// Theme Manager - Immediately invoked to prevent flicker
+(function() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+})();
 
-/**
- * Initialize application features
- */
-function initializeApp() {
-    formatDates();
-    formatLocations();
-    initializeHoverEffects();
-    initializeSearchFilter(); // Only runs on home page if search exists
+// Wait for DOM to be ready without blocking
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
 }
 
-/**
- * Format date strings to readable format
- * Looks for elements with class 'format-date' or dates in tour schedules
- */
-function formatDates() {
-    // Format dates in tour schedule
-    document.querySelectorAll('.tour-date').forEach(el => {
-        const originalDate = el.textContent.trim();
-        const formattedDate = formatDateString(originalDate);
-        if (formattedDate !== originalDate) {
-            el.textContent = formattedDate;
-            el.setAttribute('data-original', originalDate);
-        }
-    });
-
-    // Format individual date items
-    document.querySelectorAll('.date-item p').forEach(el => {
-        const originalDate = el.textContent.trim();
-        const formattedDate = formatDateString(originalDate);
-        if (formattedDate !== originalDate) {
-            el.textContent = formattedDate;
-        }
-    });
+function init() {
+    initThemeToggle();
+    initSearch();
+    initFormatting();
 }
 
-/**
- * Format location strings (replace underscores, capitalize)
- */
-function formatLocations() {
-    // Format location cards
-    document.querySelectorAll('.location-card p, .tour-location').forEach(el => {
-        const originalLocation = el.textContent.trim();
-        const formattedLocation = formatLocationString(originalLocation);
-        if (formattedLocation !== originalLocation) {
-            el.textContent = formattedLocation;
-        }
-    });
-}
+// Theme Toggle - Lightweight
+function initThemeToggle() {
+    const headerInner = document.querySelector('.header-inner');
+    if (!headerInner || document.querySelector('.theme-toggle')) return;
 
-/**
- * Format a date string to "DD MMM YYYY" format
- * @param {string} dateStr - Original date string
- * @returns {string} Formatted date string
- */
-function formatDateString(dateStr) {
-    if (!dateStr) return '';
+    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
     
-    // Try to parse the date
-    const date = new Date(dateStr);
-    if (!isNaN(date.getTime())) {
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
+    const themeToggle = document.createElement('div');
+    themeToggle.className = 'theme-toggle';
+    themeToggle.innerHTML = `
+        <button class="theme-btn ${currentTheme === 'light' ? 'active' : ''}" data-theme="light">
+            <span>☀️</span> Light
+        </button>
+        <button class="theme-btn ${currentTheme === 'dark' ? 'active' : ''}" data-theme="dark">
+            <span>🌙</span> Dark
+        </button>
+    `;
+
+    const logo = document.querySelector('.logo');
+    if (logo) {
+        logo.after(themeToggle);
+    } else {
+        headerInner.appendChild(themeToggle);
     }
-    
-    // If it's already in a different format, try to clean it up
-    const patterns = [
-        /(\d{4})-(\d{2})-(\d{2})/, // YYYY-MM-DD
-        /(\d{2})\/(\d{2})\/(\d{4})/, // DD/MM/YYYY
-        /(\d{1,2})\s+(\w+)\s+(\d{4})/i // DD Month YYYY
-    ];
-    
-    for (let pattern of patterns) {
-        const match = dateStr.match(pattern);
-        if (match) {
-            return dateStr; // Return original if pattern matches but we can't parse
-        }
-    }
-    
-    return dateStr;
-}
 
-/**
- * Format location string
- * @param {string} locStr - Original location string (e.g., "london_uk")
- * @returns {string} Formatted location (e.g., "London UK")
- */
-function formatLocationString(locStr) {
-    if (!locStr) return '';
-    
-    // Split by underscore or space
-    return locStr.split(/[_-\s]+/)
-        .map(word => {
-            // Handle special cases like "uk" -> "UK", "usa" -> "USA"
-            if (word.toLowerCase() === 'uk') return 'UK';
-            if (word.toLowerCase() === 'usa') return 'USA';
-            if (word.toLowerCase() === 'nyc') return 'NYC';
-            if (word.toLowerCase() === 'la') return 'LA';
-            
-            // Capitalize first letter, rest lowercase
-            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-        })
-        .join(' ');
-}
-
-/**
- * Initialize hover effects for cards
- */
-function initializeHoverEffects() {
-    // Add smooth transitions for all interactive elements
-    const interactiveElements = document.querySelectorAll(
-        '.artist-card, .info-card, .location-card, .date-item, .tour-item, .member-item'
-    );
-    
-    interactiveElements.forEach(el => {
-        el.addEventListener('mouseenter', function(e) {
-            this.style.transition = 'all 0.3s cubic-bezier(0.2, 0, 0, 1)';
+    // Event delegation for better performance
+    themeToggle.addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-btn');
+        if (!btn) return;
+        
+        const theme = btn.dataset.theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        
+        document.querySelectorAll('.theme-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.theme === theme);
         });
     });
 }
 
-/**
- * Initialize search and filter functionality (for home page)
- * Only activates if search input exists
- */
-function initializeSearchFilter() {
+// Search with debounce for performance
+function initSearch() {
     const searchInput = document.getElementById('artist-search');
     if (!searchInput) return;
-    
+
     const artistCards = document.querySelectorAll('.artist-card');
-    const noResults = document.createElement('div');
-    noResults.className = 'no-results';
-    noResults.style.display = 'none';
-    noResults.innerHTML = `
-        <div class="error-container" style="margin: 2rem auto; padding: 3rem;">
-            <h3 style="font-size: 2rem; margin-bottom: 1rem;">🔍 No artists found</h3>
-            <p style="color: var(--text-secondary);">Try adjusting your search terms</p>
-        </div>
-    `;
-    
     const artistGrid = document.querySelector('.artist-grid');
-    if (artistGrid) {
-        artistGrid.parentNode.insertBefore(noResults, artistGrid.nextSibling);
-    }
-    
-    searchInput.addEventListener('input', function(e) {
-        const searchTerm = e.target.value.toLowerCase().trim();
+    if (!artistGrid) return;
+
+    let timeout;
+    const noResultsDiv = createNoResultsElement();
+    artistGrid.parentNode.insertBefore(noResultsDiv, artistGrid.nextSibling);
+
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => filterArtists(e.target.value.trim().toLowerCase()), 200);
+    });
+
+    function filterArtists(searchTerm) {
         let visibleCount = 0;
         
         artistCards.forEach(card => {
-            const artistName = card.querySelector('h2')?.textContent.toLowerCase() || '';
-            const members = card.querySelectorAll('p')?.[2]?.textContent.toLowerCase() || '';
-            const year = card.querySelector('p')?.textContent.toLowerCase() || '';
+            const text = card.textContent.toLowerCase();
+            const matches = searchTerm === '' || text.includes(searchTerm);
             
-            const matches = artistName.includes(searchTerm) || 
-                           members.includes(searchTerm) || 
-                           year.includes(searchTerm) ||
-                           searchTerm === '';
-            
-            if (matches) {
-                card.style.display = 'flex';
-                visibleCount++;
-            } else {
-                card.style.display = 'none';
-            }
+            card.style.display = matches ? 'block' : 'none';
+            if (matches) visibleCount++;
         });
+
+        noResultsDiv.style.display = (visibleCount === 0 && searchTerm !== '') ? 'block' : 'none';
+        artistGrid.style.display = (visibleCount === 0 && searchTerm !== '') ? 'none' : 'grid';
+    }
+
+    function createNoResultsElement() {
+        const div = document.createElement('div');
+        div.className = 'no-results';
+        div.style.display = 'none';
+        div.innerHTML = `
+            <div class="error-container" style="margin: 2rem auto;">
+                <h3 style="font-size: 2rem; margin-bottom: 1rem;">🔍 No artists found</h3>
+                <p style="color: var(--text-secondary);">Try a different search term</p>
+            </div>
+        `;
+        return div;
+    }
+}
+
+// Format dates and locations - Optimized with batch processing
+function initFormatting() {
+    // Use requestIdleCallback for non-critical formatting
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(formatDates, { timeout: 1000 });
+        requestIdleCallback(formatLocations, { timeout: 1000 });
+    } else {
+        setTimeout(formatDates, 50);
+        setTimeout(formatLocations, 50);
+    }
+}
+
+function formatDates() {
+    const monthMap = {
+        '01': 'January', '02': 'February', '03': 'March', '04': 'April',
+        '05': 'May', '06': 'June', '07': 'July', '08': 'August',
+        '09': 'September', '10': 'October', '11': 'November', '12': 'December'
+    };
+
+    document.querySelectorAll('.tour-date, .date-item p, .format-date').forEach(el => {
+        let date = el.textContent.trim().replace(/^\*+/, '');
+        const parts = date.split('-');
         
-        // Show/hide no results message
-        if (visibleCount === 0 && searchTerm !== '') {
-            noResults.style.display = 'block';
-            artistGrid.style.display = 'none';
-        } else {
-            noResults.style.display = 'none';
-            artistGrid.style.display = 'grid';
+        if (parts.length === 3 && monthMap[parts[1]]) {
+            el.textContent = `${monthMap[parts[1]]} ${parts[2]}, ${parts[0]}`;
         }
     });
 }
 
-/**
- * Utility function to add loading animation
- * @param {HTMLElement} element - Element to show loading state
- */
-function showLoading(element) {
-    if (!element) return;
-    
-    const originalContent = element.innerHTML;
-    element.innerHTML = '<div class="loading-spinner" style="text-align: center; padding: 2rem;"><div class="spinner" style="width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--accent-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div><p style="margin-top: 1rem; color: var(--text-secondary);">Loading...</p></div>';
-    
-    // Add spinner animation if not exists
-    if (!document.querySelector('#spinner-style')) {
-        const style = document.createElement('style');
-        style.id = 'spinner-style';
-        style.textContent = `
-            @keyframes spin {
-                to { transform: rotate(360deg); }
-            }
-        `;
-        document.head.appendChild(style);
-    }
-    
-    return originalContent;
+function formatLocations() {
+    document.querySelectorAll('.location-card p, .tour-location, .format-location').forEach(el => {
+        let loc = el.textContent.trim()
+            .replace(/_/g, ' ')
+            .replace(/-/g, ', ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        
+        el.textContent = loc.split(' ').map(word => 
+            word.length > 0 ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word
+        ).join(' ');
+    });
 }
-
-/**
- * Smooth scroll to element
- * @param {string} elementId - ID of target element
- */
-function smoothScrollTo(elementId) {
-    const element = document.getElementById(elementId);
-    if (element) {
-        element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
-    }
-}
-
-// Export functions for use in templates
-window.groupieTracker = {
-    formatDate: formatDateString,
-    formatLocation: formatLocationString,
-    smoothScrollTo,
-    showLoading
-};
