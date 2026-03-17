@@ -3,7 +3,6 @@ package routes
 import (
 	"net/http"
 	"net/http/httptest"
-	"reflect"
 	"testing"
 )
 
@@ -27,16 +26,7 @@ func TestRoutes(t *testing.T) {
 			Path:    "/source",
 		})
 
-	mux, routes := Routes(testTree)
-
-	expectedTree := []Tree{
-		{Method: http.MethodGet, Path: "/"},
-		{Method: http.MethodGet, Path: "/source?id={id}"},
-	}
-
-	if !reflect.DeepEqual(expectedTree, routes) {
-		t.Errorf("the routes arent displayed properly\n")
-	}
+	mux := Routes(testTree)
 
 	tests := []struct {
 		Path string

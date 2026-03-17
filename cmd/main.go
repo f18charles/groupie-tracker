@@ -40,15 +40,15 @@ func main() {
 			Path:    "/artist",
 		})
 
-	r, methods := routes.Routes(trees)
+	r := routes.Routes(trees)
 
 	// Start server
 	port := ":8080"
 	fmt.Printf("🚀 Server starting on http://localhost%s\n", port)
 	fmt.Println("📦 Press Ctrl+C to stop")
 	fmt.Println("✨ New today: Artist details pages with locations and dates!")
-	for _, m := range methods {
-		fmt.Printf("%v	%v\n", m.Method, m.Path)
+	for _, t := range trees {
+		fmt.Printf("%v	%v\n", t.Method, t.Path)
 	}
 
 	err := http.ListenAndServe(port, r)
