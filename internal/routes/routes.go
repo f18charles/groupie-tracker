@@ -1,40 +1,34 @@
 package routes
 
 import (
-	"groupie-tracker/internal/handlers"
 	"net/http"
 )
 
 type Tree struct {
+	Handler http.HandlerFunc
 	Method string
 	Path   string
 }
 
-func NewTree(method, path string) *Tree {
-	return &Tree{
-		Method: method,
-		Path:   path,
-	}
-}
-
-func Routes() (http.Handler, []Tree) {
+func Routes(trees []Tree) (http.Handler, []Tree) {
 	mux := http.NewServeMux()
-	var trees []Tree
+	var newTree []Tree
 	// Serve static files
 	fs := http.FileServer(http.Dir("../internal/static"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
-
+	
 	// Register handlers
-	mux.HandleFunc("/", handlers.HomeHandler)
-	trees = append(trees, Tree{
-		Method: http.MethodGet,
-		Path:   "/",
-	})
-	mux.HandleFunc("/artist", handlers.ArtistHandler)
-	trees = append(trees, Tree{
-		Method: http.MethodGet,
-		Path:   "/artist?id={id}",
-	})
-
-	return mux, trees
+	for _,i := range trees {
+		mux.HandleFunc(i.Path, i.Handler)
+		path := i.Path
+		if i.Path != "/" {
+			path = i.Path + "?id={id}"
+		}
+		newTree = append(newTree, Tree{
+			Method: i.Method,
+			Path:   path,
+		})
+	}
+	
+	return mux, newTree
 }

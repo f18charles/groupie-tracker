@@ -27,7 +27,19 @@ func init() {
 }
 
 func main() {
-	r, methods := routes.Routes()
+	var trees []routes.Tree
+	trees = append(trees, routes.Tree{
+		Handler: handlers.HomeHandler,
+		Method: http.MethodGet,
+		Path: "/",
+	},
+	routes.Tree{
+		Handler: handlers.ArtistHandler,
+		Method: http.MethodGet,
+		Path: "/artist",
+	})
+
+	r, methods := routes.Routes(trees)
 
 	// Start server
 	port := ":8080"
